@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tauline — validation suite</title>
+<style>
+body{font:14px/1.45 system-ui,sans-serif;margin:24px;color:#14202b}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #dde3e8;padding:6px 8px;text-align:left;vertical-align:top}
+tr.bad td{background:#fdecec}h2.ok{color:#11704a}h2.bad{color:#b3261e}td:nth-child(3){font-weight:600}
+</style></head><body>
+<h1>Tauline IMU Noise Analyzer — validation suite</h1>
+<p>Runs entirely in this browser. Reference values in <code>fixtures.js</code> come from an independent Python implementation (<code>validation/reference_oadev.py</code>).</p>
+<div id="out">Running…</div>
+<script src="allan-core.js"></script>
+<script src="fixtures.js"></script>
+<script>setTimeout(function(){var s=document.createElement('script');s.src='tests.js';document.body.appendChild(s);},50);</script>
+</body></html>

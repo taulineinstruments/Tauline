@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tauline: IMU noise parameters from Allan deviation, validated</title>
+<meta name="description" content="Turn a static IMU log into Kalibr, OpenVINS and VINS-Fusion noise parameters in your browser. Overlapping Allan deviation, IEEE 952 five-term fit, data-quality checks, PDF report.">
+<style>
+:root{--ink:#14202b;--muted:#5d6b78;--line:#dde3e8;--accent:#0b6e75;--dark:#0f1b24}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink)}
+a{color:var(--accent)}.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+.brand{display:flex;gap:10px;align-items:center;font-weight:700}.logo{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:8px;background:var(--accent);color:#fff;font:700 21px Georgia,serif}
+.hero{background:var(--dark);color:#e8f0f5;padding:64px 0 72px}
+.hero h1{font-size:44px;line-height:1.15;margin:0 0 18px;max-width:800px;color:#fff}.hero p{font-size:19px;max-width:720px;color:#b9cad6}
+.btn{display:inline-block;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:600;margin:8px 8px 0 0}
+.btn.p{background:#1fb3a5;color:#04211f}.btn.s{border:1px solid #3a5566;color:#e8f0f5}
+.facts{display:flex;gap:28px;margin-top:34px;flex-wrap:wrap}.facts div{font-size:14px;color:#9fb3c2}.facts b{display:block;font-size:24px;color:#fff}
+section{padding:64px 0;border-bottom:1px solid var(--line)}h2{font-size:30px;margin:0 0 14px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:28px}
+.card{border:1px solid var(--line);border-radius:12px;padding:22px}.card h3{margin:0 0 8px;font-size:18px}
+.muted{color:var(--muted)}table{width:100%;border-collapse:collapse;font-size:15px;margin-top:20px}td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.price{font-size:34px;font-weight:700}.price small{font-size:14px;color:var(--muted);font-weight:400}
+.tier ul{padding-left:18px;margin:12px 0}.tier .btn{background:var(--accent);color:#fff}
+.tier.feature{border:2px solid var(--accent)}
+pre{background:#0f1b24;color:#d6e4ee;padding:16px;border-radius:10px;font:13px Consolas,monospace;overflow:auto}
+.steps{counter-reset:s}.steps li{list-style:none;position:relative;padding-left:44px;margin:14px 0}.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+footer{padding:32px 0;color:var(--muted);font-size:14px}
+@media(max-width:800px){.cols{grid-template-columns:1fr}.hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="wrap">
+    <nav><div class="brand"><span class="logo">τ</span> Tauline Instruments</div><div><a class="btn s" href="analyzer.html">Open the analyzer</a></div></nav>
+    <h1>Your estimator is only as good as its IMU noise model.</h1>
+    <p>Tauline turns a static IMU log into validated, unit-safe noise parameters for Kalibr, OpenVINS, VINS-Fusion and your own EKF. It runs in your browser, with no ROS, MATLAB or install, and your data never leaves your machine.</p>
+    <a class="btn p" href="analyzer.html">Analyse a log free</a><a class="btn s" href="#pricing">Get a characterisation report: £15</a>
+    <div class="facts">
+      <div><b>32 / 32</b>automated validation checks</div>
+      <div><b>1.4×10⁻¹³</b>max deviation from an independent reference implementation</div>
+      <div><b>&lt; 1 s</b>per 2-hour, 200 Hz axis</div>
+      <div><b>5</b>IEEE 952 noise terms fitted</div>
+    </div>
+  </div>
+</div>
+
+<section><div class="wrap">
+  <h2>The problem</h2>
+  <p class="muted" style="max-width:780px">Every visual-inertial, SLAM, drone and wearable pipeline needs four numbers: gyro and accelerometer noise density and random walk. The usual routes are guessing from datasheets in mismatched units (°/√h, µg/√Hz, mdps/√Hz...), installing ROS-specific packages, or paying for MATLAB. Then you hope the record was long enough, the sensor didn't move, and nothing clipped. A wrong noise model silently degrades your estimator.</p>
+  <div class="cols">
+    <div class="card"><h3>Standards-based</h3><p class="muted">Fully overlapping Allan deviation (IEEE 1139 / NIST SP 1065) with error bars. A five-term IEEE 952 model (Q, N, B, K, R) is fitted by exact non-negative least squares and cross-checked with the classic slope-line method.</p></div>
+    <div class="card"><h3>Catches bad data</h3><p class="muted">Detects timestamp gaps, jitter, non-monotonic logs, clipping pile-ups, coarse quantization, non-static gyros and records too short to resolve random walk, before they corrupt your filter.</p></div>
+    <div class="card"><h3>Filter-ready output</h3><p class="muted">Exports Kalibr <code>imu.yaml</code>, the OpenVINS <code>kalibr_imu_chain.yaml</code>, a VINS-Fusion snippet, JSON and CSV, plus a printable report. You choose how axes are combined and how much to inflate, with discrete-time σ shown at your rate.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li><b>Record</b> 1 to 6 h of your IMU sitting still (for ROS: <code>rostopic echo -p /imu &gt; imu.csv</code>).</li>
+    <li><b>Drop</b> the CSV into the analyzer. Columns, time units (s/ms/µs/ns) and sensor units are detected automatically.</li>
+    <li><b>Read</b> the Allan plot, the fitted coefficients in SI and datasheet units, and the data-quality verdict.</li>
+    <li><b>Export</b> your estimator's parameter file, or a PDF report for your design review or thesis.</li>
+  </ol>
+<pre># Generated by Tauline IMU Noise Analyzer: overlapping Allan deviation, IEEE Std 952 noise model
+rostopic: /imu0
+update_rate: 50.000  # Hz
+accelerometer_noise_density: 1.799908e-3  # m/s^2/sqrt(Hz)
+accelerometer_random_walk: 3.654823e-5    # m/s^3/sqrt(Hz)
+gyroscope_noise_density: 2.400400e-4      # rad/s/sqrt(Hz)
+gyroscope_random_walk: 2.040379e-6        # rad/s^2/sqrt(Hz)</pre>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Validated, and honest about limits</h2>
+  <p class="muted" style="max-width:780px">The validation suite runs in your browser and is public. It covers agreement with an independent Python implementation, closed-form cases (ramp, sinusoid, constant), Monte-Carlo recovery of known white noise (fitted N within 0.6 % across 10 seeds) and random walk, exact recovery of all five model coefficients, and malformed-input handling. We state clearly what is experimental. For example, long-τ terms (K, R) are limited by record length, and this is a characterisation aid, not a certification procedure.</p>
+  <a class="btn" style="background:var(--accent);color:#fff" href="tests.html">Run the validation suite</a>
+</div></section>
+
+<section id="pricing"><div class="wrap">
+  <h2>Pricing</h2>
+  <p class="muted">To order, email <a href="mailto:taulineinstruments@gmail.com">taulineinstruments@gmail.com</a>. We reply within a few hours with a secure payment link. Nothing is charged until you confirm.</p>
+  <div class="cols">
+    <div class="card tier"><h3>Free</h3><div class="price">£0</div><ul><li>Full analyzer in the browser</li><li>All exports and the PDF report</li><li>Personal, academic and evaluation use</li></ul><a class="btn" href="analyzer.html">Open analyzer</a></div>
+    <div class="card tier feature"><h3>Characterisation report</h3><div class="price">£15 <small>students &amp; academic</small></div><div class="price" style="font-size:22px">£39 <small>companies · up to 3 IMUs</small></div><ul><li>Send your log; results within 24 h</li><li>PDF report + YAML files</li><li>Plain-English interpretation and logging advice</li></ul><a class="btn" href="mailto:taulineinstruments@gmail.com?subject=Characterisation%20report%20order">Order a report</a></div>
+    <div class="card tier"><h3>Commercial licence</h3><div class="price">£29 <small>per seat, perpetual v1.x</small></div><ul><li>Commercial in-house use</li><li>Offline bundle</li><li>Priority email support and v1 updates</li></ul><a class="btn" href="mailto:taulineinstruments@gmail.com?subject=Commercial%20licence">Buy licence</a><p class="muted" style="font-size:13px">Just want to support it? <a href="mailto:taulineinstruments@gmail.com?subject=Supporter%20licence">Supporter licence, £9</a></p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>FAQ</h2>
+  <table>
+    <tr><th>Is my data uploaded?</th><td>No. All computation happens in your browser. Report customers choose to email us a log, which is used only for their report and deleted afterwards.</td></tr>
+    <tr><th>How long should I record?</th><td>At least 1 h for noise density; 3 to 6 h or more for bias instability and random walk. The tool tells you when a term is not resolved.</td></tr>
+    <tr><th>Can I use the numbers directly in Kalibr?</th><td>Yes. They are continuous-time densities in the Kalibr convention. Many teams then inflate them for moving, vibrating platforms; the tool lets you do this explicitly.</td></tr>
+    <tr><th>Is this suitable for safety-critical qualification?</th><td>No. It characterises sensor noise for estimator tuning and research. It is not a certified test procedure.</td></tr>
+  </table>
+</div></section>
+
+<section><div class="wrap">
+  <h2>About</h2>
+  <p class="muted" style="max-width:780px">Tauline Instruments was started in London by an engineering student building a wearable, IMU-based seizure-detection device. Getting reliable accelerometer and gyroscope noise models was the first hard problem, so we built the tool we wanted. Contact: <a href="mailto:taulineinstruments@gmail.com">taulineinstruments@gmail.com</a></p>
+</div></section>
+<footer><div class="wrap">© 2026 Tauline Instruments · <a href="tests.html">Validation</a> · <a href="LICENSE.txt">Licence</a></div></footer>
+</body>
+</html>

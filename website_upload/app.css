@@ -1,0 +1,49 @@
+:root{--ink:#14202b;--muted:#5d6b78;--line:#dde3e8;--bg:#f4f6f8;--card:#fff;--accent:#0b6e75;--accent2:#e0f0f1;--warn:#9a5b00;--warnbg:#fff5e5;--bad:#b3261e;--x:#d1495b;--y:#2e8b57;--z:#2f6fbf}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+.top{display:flex;align-items:center;gap:24px;padding:12px 24px;background:#0f1b24;color:#fff;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-size:16px}.brand .muted{color:#9fb3c2}
+.logo{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--accent);font:700 20px Georgia,serif}
+.tabs{display:flex;gap:4px}.tabs button{background:none;border:0;color:#c9d6df;padding:8px 12px;border-radius:6px;cursor:pointer;font:inherit}
+.tabs button.active,.tabs button:hover{background:#1f3442;color:#fff}
+.local{margin-left:auto;color:#7fd1b9;font-size:12px}
+main{max-width:1200px;margin:0 auto;padding:20px}
+.tab{display:none}.tab.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px}
+.muted{color:var(--muted)}.small{font-size:12px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:24px;text-align:center;transition:.15s}
+.drop.over{border-color:var(--accent);background:var(--accent2)}.drop input{display:none}
+.link{color:var(--accent);text-decoration:underline;cursor:pointer}
+.row{display:flex;gap:10px;align-items:center;margin-top:12px}.wrap{flex-wrap:wrap}
+button{font:inherit;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}button.primary:hover{background:#09585e}
+button.secondary{background:var(--accent2);border-color:#b9dcdf}
+button:disabled{opacity:.5;cursor:wait}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
+label.inline{flex-direction:row;align-items:center;gap:6px;margin:6px 0}
+input,select{font:inherit;color:var(--ink);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.grid3,.grid4{display:grid;gap:12px;margin:10px 0}.grid3{grid-template-columns:repeat(3,1fr)}.grid4{grid-template-columns:repeat(4,1fr)}
+details{margin:8px 0}summary{cursor:pointer;color:var(--accent)}
+.plots{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+figure{margin:0}figcaption{font-weight:600;margin-bottom:4px}
+svg{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:8px}
+svg .grid{stroke:#eef1f4}svg .axis{stroke:#9aa7b2}svg text{font:11px "Segoe UI",sans-serif;fill:#5d6b78}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{background:#f7f9fa;font-weight:600}
+td.na{color:#a0aab3}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.notice{padding:8px 12px;border-radius:6px;margin:6px 0;font-size:13px}
+.notice.warn{background:var(--warnbg);color:var(--warn)}.notice.ok{background:#e8f6ef;color:#11704a}.notice.err{background:#fdecec;color:var(--bad)}
+.code{background:#0f1b24;color:#d6e4ee;padding:12px;border-radius:8px;overflow:auto;max-height:280px;font:12px Consolas,monospace;white-space:pre}
+.code:empty{display:none}
+.prose{max-width:860px}.prose p,.prose li{line-height:1.65}.eq{font-family:Georgia,serif;font-size:16px;text-align:center;background:#f7f9fa;padding:10px;border-radius:6px}
+footer{text-align:center;padding:20px}
+.kv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.kv div{background:#f7f9fa;border-radius:8px;padding:10px}.kv b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+#tables,#convout{overflow-x:auto}
+@media (max-width:900px){.grid3,.grid4,.kv{grid-template-columns:1fr 1fr}.plots{grid-template-columns:1fr}}
+@media print{.top,.tabs,button,.row,footer,details{display:none!important}.card{border:0;break-inside:avoid}}
