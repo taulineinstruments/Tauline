@@ -1,0 +1,23 @@
+Tauline IMU Noise Analyzer: Licence Terms (v1.0, December 2026)
+Copyright (c) 2026 Tauline Instruments. All rights reserved.
+
+1. FREE USE. You may use the software free of charge for personal, educational,
+   academic research and evaluation purposes.
+
+2. COMMERCIAL USE. Use by or for a business, including use in paid work, product
+   development or consulting, requires one Commercial Licence per user ("seat").
+   A Commercial Licence is perpetual for all 1.x versions.
+
+3. RESTRICTIONS. You may not resell, sublicense or redistribute the software, or
+   offer it as a hosted service, without written permission.
+
+4. NO WARRANTY. The software is provided "as is", without warranty of any kind. It
+   is a sensor-characterisation and estimator-tuning aid. It is not a certified
+   test procedure and must not be the sole basis for safety-critical decisions.
+   To the extent permitted by law, Tauline Instruments' liability is limited to
+   the amount you paid for the licence.
+
+5. YOUR DATA. The software processes data locally in your browser. Tauline
+   Instruments does not receive your data unless you send it to us.
+
+Nothing in these terms affects your statutory rights as a consumer under UK law.

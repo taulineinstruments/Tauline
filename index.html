@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tauline IMU Noise Analyzer</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">τ</span><div><b>Tauline</b> <span class="muted">IMU Noise Analyzer</span></div></div>
+  <nav class="tabs">
+    <button data-tab="analyze" class="active">Analyze</button>
+    <button data-tab="convert">Datasheet converter</button>
+    <button data-tab="method">Method &amp; validation</button>
+  </nav>
+  <div class="local">● Runs locally: your data never leaves this browser</div>
+</header>
+
+<main>
+<!-- ============================== ANALYZE ============================== -->
+<section id="tab-analyze" class="tab active">
+  <div class="card">
+    <h2><span class="step">1</span> Load a static IMU recording</h2>
+    <p class="muted">CSV, TSV or whitespace text with a time column (s, ms, µs or ns) or a known sample rate. Keep the IMU stationary for 1 to 3 hours (longer for bias instability). ROS bag users: export with <code>rostopic echo -p /imu &gt; imu.csv</code>.</p>
+    <div id="drop" class="drop">
+      <input type="file" id="file" accept=".csv,.txt,.tsv,.dat,.log">
+      <div><b>Drop a file here</b> or <label for="file" class="link">browse</label></div>
+      <div class="muted small" id="fileinfo">Nothing loaded</div>
+    </div>
+    <div class="row">
+      <button id="demo" class="secondary">Load demo dataset (synthetic MEMS IMU, 6 h at 50 Hz, known truth)</button>
+    </div>
+  </div>
+
+  <div class="card" id="mapcard" hidden>
+    <h2><span class="step">2</span> Map columns and units</h2>
+    <div class="grid3">
+      <label>Time column <select id="tcol"></select></label>
+      <label>Time unit <select id="tunit"><option value="auto">auto-detect</option><option value="1">s</option><option value="1e-3">ms</option><option value="1e-6">µs</option><option value="1e-9">ns</option></select></label>
+      <label>Sample rate if no time column (Hz) <input id="fs" type="number" min="0" step="any" placeholder="e.g. 200"></label>
+    </div>
+    <div class="grid4">
+      <label>Gyro X <select class="col" id="gx"></select></label>
+      <label>Gyro Y <select class="col" id="gy"></select></label>
+      <label>Gyro Z <select class="col" id="gz"></select></label>
+      <label>Gyro unit <select id="gunit"><option>rad/s</option><option>deg/s</option><option>mrad/s</option></select></label>
+      <label>Accel X <select class="col" id="ax"></select></label>
+      <label>Accel Y <select class="col" id="ay"></select></label>
+      <label>Accel Z <select class="col" id="az"></select></label>
+      <label>Accel unit <select id="aunit"><option>m/s^2</option><option>g</option><option>mg</option></select></label>
+    </div>
+    <details><summary>Advanced</summary>
+      <div class="grid3">
+        <label>Points per decade <input id="ppd" type="number" value="10" min="3" max="50"></label>
+        <label>Largest τ <select id="taucap"><option value="10">record / 10 (recommended)</option><option value="4">record / 4</option><option value="0">full (to record / 2, noisy)</option></select></label>
+        <label>Fit τ min (s, optional) <input id="tmin" type="number" step="any"></label>
+        <label>Fit τ max (s, optional) <input id="tmax" type="number" step="any"></label>
+      </div>
+    </details>
+    <div class="row"><button id="run" class="primary">Compute Allan deviation</button><span id="progress" class="muted"></span></div>
+  </div>
+
+  <div id="results" hidden>
+    <div class="card">
+      <h2><span class="step">3</span> Results</h2>
+      <div id="diag"></div>
+      <div class="plots">
+        <figure><figcaption>Gyroscope Allan deviation (rad/s)</figcaption><svg id="plotg" viewBox="0 0 640 420"></svg></figure>
+        <figure><figcaption>Accelerometer Allan deviation (m/s²)</figcaption><svg id="plota" viewBox="0 0 640 420"></svg></figure>
+      </div>
+      <label class="inline"><input type="checkbox" id="showcomp" checked> show fitted noise components</label>
+      <div id="tables"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="step">4</span> Export filter parameters</h2>
+      <div class="grid4">
+        <label>Combine axes by <select id="agg"><option value="max">max (conservative)</option><option value="rms">RMS</option><option value="mean">mean</option></select></label>
+        <label>Source <select id="src"><option value="fit">IEEE 952 model fit</option><option value="slope">slope-line method</option></select></label>
+        <label>Noise-density inflation × <input id="infN" type="number" value="1" min="1" step="any"></label>
+        <label>Random-walk inflation × <input id="infK" type="number" value="1" min="1" step="any"></label>
+        <label>ROS topic <input id="topic" value="/imu0"></label>
+      </div>
+      <p class="muted small">Inflation: estimators such as Kalibr and VIO back-ends often perform better with noise values inflated above the lab-measured figures to absorb unmodelled effects (temperature, vibration, scale-factor errors). Start at ×1 and raise only on evidence.</p>
+      <div id="summary"></div>
+      <div class="row wrap">
+        <button data-exp="kalibr">Kalibr imu.yaml</button>
+        <button data-exp="openvins">OpenVINS kalibr_imu_chain.yaml</button>
+        <button data-exp="vins">VINS-Fusion snippet</button>
+        <button data-exp="json">Full results JSON</button>
+        <button data-exp="csv">Allan curves CSV</button>
+        <button data-exp="report" class="primary">Printable report (PDF)</button>
+      </div>
+      <pre id="preview" class="code"></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CONVERTER ============================== -->
+<section id="tab-convert" class="tab">
+  <div class="card">
+    <h2>Datasheet to filter-parameter converter</h2>
+    <p class="muted">Turn the figures in an IMU datasheet into the continuous-time SI values that Kalibr, OpenVINS and most EKFs expect, plus the per-sample discrete standard deviation at your sample rate.</p>
+    <div class="grid4">
+      <label>Gyro noise <input id="cgN" type="number" step="any" value="0.004"></label>
+      <label>unit <select id="cgNu"><option>deg/s/sqrt(Hz)</option><option>deg/sqrt(h)</option><option>mdps/sqrt(Hz)</option><option>deg/h/sqrt(Hz)</option><option>rad/s/sqrt(Hz)</option></select></label>
+      <label>Gyro bias instability <input id="cgB" type="number" step="any" value="5"></label>
+      <label>unit <select id="cgBu"><option>deg/h</option><option>deg/s</option><option>rad/s</option></select></label>
+      <label>Accel noise <input id="caN" type="number" step="any" value="120"></label>
+      <label>unit <select id="caNu"><option>ug/sqrt(Hz)</option><option>mg/sqrt(Hz)</option><option>m/s/sqrt(h)</option><option>m/s^2/sqrt(Hz)</option></select></label>
+      <label>Accel bias instability <input id="caB" type="number" step="any" value="40"></label>
+      <label>unit <select id="caBu"><option>ug</option><option>mg</option><option>m/s^2</option></select></label>
+      <label>IMU sample rate (Hz) <input id="cfs" type="number" step="any" value="200"></label>
+    </div>
+    <div id="convout"></div>
+    <p class="muted small">Datasheets rarely give the random walk K. A common, explicitly approximate starting point treats bias instability as a bias random walk over a correlation time T_c: K ≈ B / √T_c. The converter shows this for T_c = 100 s and flags it as heuristic. Measure it with the Analyze tab whenever you can.</p>
+  </div>
+</section>
+
+<!-- ============================== METHOD ============================== -->
+<section id="tab-method" class="tab">
+  <div class="card prose">
+    <h2>Method</h2>
+    <p><b>Estimator.</b> Rate samples y<sub>k</sub> (uniform interval τ₀) are mean-removed and integrated to θ with a compensated (Kahan) sum. The fully overlapping Allan variance for cluster size m (τ = mτ₀) is</p>
+    <p class="eq">σ²(τ) = 1 / (2τ²(N−2m)) · Σ<sub>k</sub> (θ<sub>k+2m</sub> − 2θ<sub>k+m</sub> + θ<sub>k</sub>)²</p>
+    <p>Each τ is computed in O(N) time, so a 2-hour, 200 Hz axis takes well under a second. Cluster sizes are log-spaced (default 10 per decade). The 1σ fractional uncertainty shown as error bars is 1/√(2(N/m−1)), conservative for the overlapping estimator.</p>
+    <p><b>Noise model (IEEE Std 952-1997).</b> σ²(τ) = 3Q²/τ² + N²/τ + (2ln2/π)B² + K²τ/3 + R²τ²/2, giving quantization Q, white noise N (angle/velocity random walk), bias instability B, rate random walk K and rate ramp R. Coefficients are fitted by weighted, non-negative least squares on the relative residual, solved exactly by enumerating all 31 active sets.</p>
+    <p><b>Slope-line method.</b> As a cross-check, N is read at τ = 1 s on the −½ slope line, K at τ = 3 s on the +½ slope line, and B = σ<sub>min</sub>/0.664 at the flat region. A term is reported "not resolved" when no part of the curve has that slope within ±0.15.</p>
+    <h2>Validation (automated, reproducible)</h2>
+    <p>Open <a href="tests/tests.html">tests/tests.html</a> to run 31 checks in your browser. They include agreement with an independent Python implementation to about 1e-13, exact closed-form cases (ramp, sinusoid, constant), Monte-Carlo recovery of known N and K, exact recovery of all five coefficients, unit conversions, malformed-input handling and performance.</p>
+    <h2>Limitations</h2>
+    <ul>
+      <li>Allan variance assumes a <b>static, temperature-stable</b> sensor. Motion, vibration or warm-up drift will bias every coefficient.</li>
+      <li>Long-τ estimates (K, R, B) have few independent clusters: uncertainty is large unless the record is several times longer than the τ of interest.</li>
+      <li>The flicker term uses the IEEE plateau approximation; it is not a physical model of 1/f noise.</li>
+      <li>Continuous-to-discrete conversion assumes the sensor's anti-alias bandwidth is close to fs/2. Heavily filtered (low-ODR) IMUs need care.</li>
+      <li>This tool characterises sensor noise for estimator tuning and research. It is <b>not</b> a certified test procedure and is not intended for safety-critical qualification.</li>
+    </ul>
+  </div>
+</section>
+</main>
+<footer class="muted small">© 2026 Tauline Instruments · v1.0.0 · <a href="tests/tests.html">validation suite</a></footer>
+
+<script src="allan-core.js"></script>
+<script src="plot.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
